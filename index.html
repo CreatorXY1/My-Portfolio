@@ -540,6 +540,30 @@
       font-weight: 700
     }
 
+    #msg.success {
+      border: 2px solid #000;
+      background: #d7ffca;
+      padding: 8px 10px
+    }
+
+    #msg.error {
+      border: 2px solid #000;
+      background: #ffd0d7;
+      padding: 8px 10px
+    }
+
+    #msg.info {
+      border: 2px dashed #000;
+      background: #fff8c9;
+      padding: 8px 10px
+    }
+
+    .btn:disabled {
+      opacity: .65;
+      cursor: wait;
+      transform: none
+    }
+
     .mq {
       margin-top: 16px;
       border: var(--bd) solid #000;
@@ -1162,7 +1186,7 @@
         const a = [["Marketplace platform", "Supports buyer and seller portals, product browsing, orders, messaging and escrow workflows end to end."], ["Admin desktop portal", "Built an Electron and React admin client with sign-in, OTP challenge, secure IPC and role-based administration views."]];
         return `<h2>Experience &amp; <em>education</em></h2><div class="two ex"><div class="card edu"><span class="tag">Education</span><h3>BS Information Technology</h3><p>St. John Paul II College of Davao<br>Davao City, Philippines<br><b>4th year · Expected 2027</b></p></div><div class="card"><span class="tag">Project experience</span><h3>TrustNest (HET Portal)</h3><p><b>Full-Stack Developer &amp; Project Lead</b> · April 2026 – Present<br>Sole developer of a multi-role local commerce platform.</p><div class="acc">${a.map((x, i) => `<button class="${i == xp ? "on" : ""}" data-x="${i}" aria-expanded="${i == xp}">${i == xp ? "▼" : "▶"} ${x[0]}</button>`).join("")}</div><p class="accp">${a[xp][1]}</p><div class="tg">${["React", "TypeScript", "Node.js", "Express.js", "PostgreSQL", "Redis", "Socket.IO", "Electron"].map(k => `<span class="tag">${k}</span>`).join("")}</div><div class="btns"><a class="btn" href="https://trustnest.me" target="_blank" rel="noopener">Live site</a><a class="btn alt" href="https://github.com/CreatorXY1/trust-nest" target="_blank" rel="noopener">GitHub</a><a class="btn alt" href="#projects" data-go="projects">Screenshots</a></div></div></div><div class="card cta"><b>Looking for a 486-hour OJT in 2027.</b><a class="btn alt" href="assets/Jeffrey_L_Autentico_2027_OJT_Resume_Update.pdf" download>Download résumé</a><a class="btn" href="#contact" data-go="contact">Contact me</a></div>`
       },
-      contact: () => `<h2>Let’s <em>talk</em></h2><div class="two"><form id="f"><input name="name" placeholder="Your name" required><input name="email" type="email" placeholder="Your email" required><textarea name="message" rows="4" placeholder="Message or OJT opportunity" required></textarea><button class="btn" type="submit">Send message</button><div id="msg"></div></form><div class="card"><h3>Direct contact</h3><p><b>Email:</b> <a href="mailto:${EMAIL}">${EMAIL}</a><br><b>Phone:</b> 0945 127 4919<br><b>Location:</b> Davao City, Philippines 8080</p><div class="links"><a class="tag" href="https://github.com/CreatorXY1" target="_blank" rel="noopener">GitHub</a><a class="tag" href="https://www.linkedin.com/in/jeffrey-autentico-4b3454257" target="_blank" rel="noopener">LinkedIn</a><a class="tag" href="https://www.facebook.com/jeffreyautentico01" target="_blank" rel="noopener">Facebook</a></div></div></div>`
+      contact: () => `<h2>Let’s <em>talk</em></h2><div class="two"><form id="f"><input name="name" placeholder="Your name" required><input name="email" type="email" placeholder="Your email" required><textarea name="message" rows="4" placeholder="Message or OJT opportunity" required></textarea><button class="btn" id="sendBtn" type="submit">Send message</button><div id="msg" role="status" aria-live="polite"></div><button class="btn alt" type="button" data-copy-message hidden>Copy message</button></form><div class="card"><h3>Direct contact</h3><p><b>Email:</b> <a href="mailto:${EMAIL}">${EMAIL}</a><br><b>Phone:</b> 0945 127 4919<br><b>Location:</b> Davao City, Philippines 8080</p><div class="links"><a class="tag" href="https://github.com/CreatorXY1" target="_blank" rel="noopener">GitHub</a><a class="tag" href="https://www.linkedin.com/in/jeffrey-autentico-4b3454257" target="_blank" rel="noopener">LinkedIn</a><a class="tag" href="https://www.facebook.com/jeffreyautentico01" target="_blank" rel="noopener">Facebook</a></div></div></div>`
     };
     function render() {
       $("#menu").innerHTML = pages.map(p => `<button class="${p[0] == cur ? "on" : ""}" data-go="${p[0]}"${p[0] == cur ? ' aria-current="page"' : ""}>${p[1]} <span>${p[2]}</span></button>`).join("");
@@ -1171,14 +1195,56 @@
       const f = $("#f"); if (f) f.onsubmit = send;
     }
     async function send(e) {
-      e.preventDefault(); const f = e.target, m = $("#msg"), d = Object.fromEntries(new FormData(f));
-      if (!FORM_ENDPOINT) { location.href = `mailto:${EMAIL}?subject=${encodeURIComponent("Portfolio message from " + d.name)}&body=${encodeURIComponent(d.message + "\n\n" + d.name + " (" + d.email + ")")}`; m.textContent = "Opening your email app…"; return }
+      e.preventDefault();
+      const f = e.target, m = $("#msg"), d = Object.fromEntries(new FormData(f));
+      const subject = "Portfolio message from " + d.name;
+      const body = d.message + "\n\n" + d.name + " (" + d.email + ")";
+
+      if (!FORM_ENDPOINT) {
+        m.className = "info";
+        m.textContent = "Your email app should open with a prepared draft. Press Send in that app to deliver the message. This website cannot confirm email delivery.";
+        f.querySelector("[data-copy-message]").hidden = false;
+        f.dataset.mailText = "To: " + EMAIL + "\nSubject: " + subject + "\n\n" + body;
+        window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        return;
+      }
+
+      const btn = $("#sendBtn");
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+      m.className = "";
+      m.textContent = "";
       try {
         const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(d) });
-        if (r.ok) { f.reset(); m.textContent = "Thanks! Your message was sent." } else throw 0
-      } catch (_) { m.textContent = "Could not send. Please email me directly." }
+        if (r.ok) {
+          f.reset();
+          m.className = "success";
+          m.textContent = "Message sent successfully. Thank you!";
+          f.querySelector("[data-copy-message]").hidden = true;
+        } else throw 0
+      } catch (_) {
+        m.className = "error";
+        m.textContent = "Could not send the message. Please try again or email me directly.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send message";
+      }
     }
-    document.addEventListener("click", e => {
+    document.addEventListener("click", async e => {
+      const copy = e.target.closest("[data-copy-message]");
+      if (copy) {
+        const f = $("#f"), m = $("#msg"), text = f.dataset.mailText || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          m.className = "success";
+          m.textContent = "Message copied. Paste it into your email app and press Send.";
+        } catch (_) {
+          m.className = "error";
+          m.textContent = "Clipboard access was unavailable. Please email me directly.";
+        }
+        return;
+      }
+
       const g = e.target.closest("[data-go]"), p = e.target.closest("[data-p]"), s = e.target.closest("[data-s]"), x = e.target.closest("[data-x]");
       if (g) { e.preventDefault(); cur = g.dataset.go; try { history.replaceState(null, "", "#" + cur) } catch (_) { try { location.hash = cur } catch (__) { } } render() }
       else if (p) { proj = +p.dataset.p; render() }
