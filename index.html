@@ -1157,8 +1157,8 @@
     </footer>
   </div>
   <script>
-    // Set this to your Formspree endpoint (https://formspree.io/f/xxxxxxx). While empty, the form opens the visitor's email app instead.
-    const FORM_ENDPOINT = "";
+    // Formspree endpoint for direct contact-form submissions.
+    const FORM_ENDPOINT = "https://formspree.io/f/mqpbanby";
     const EMAIL = "jeffreyautentico7@gmail.com";
     const pages = [["home", "⌂", "Home"], ["about", "☺", "About"], ["projects", "▣", "Projects"], ["skills", "✦", "Skills"], ["exp", "☰", "Experience"], ["contact", "✉", "Contact"]];
     const S = "assets/screens/";
@@ -1215,7 +1215,7 @@
       m.className = "";
       m.textContent = "";
       try {
-        const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(d) });
+        const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(f) });
         if (r.ok) {
           f.reset();
           m.className = "success";
