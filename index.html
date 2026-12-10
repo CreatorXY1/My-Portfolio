@@ -1169,7 +1169,7 @@
   <script>
     // Formspree endpoint for direct contact-form submissions.
     const FORM_ENDPOINT = "https://formspree.io/f/mqpbanby";
-    const COUNTER_WORKSPACE = "";
+    const COUNTER_WORKSPACE = "page-views-for-counts";
     const COUNTER_NAME = "page-views";
     const EMAIL = "jeffreyautentico7@gmail.com";
     const pages = [["home", "⌂", "Home"], ["about", "☺", "About"], ["projects", "▣", "Projects"], ["skills", "✦", "Skills"], ["exp", "☰", "Experience"], ["contact", "✉", "Contact"]];
@@ -1267,7 +1267,7 @@
 
     async function loadVisitCount() {
       const count = document.getElementById("visit-count");
-      if (COUNTER_WORKSPACE === "portfolio") {
+      if (COUNTER_WORKSPACE === "YOUR_COUNTERAPI_WORKSPACE") {
         count.textContent = "Set up CounterAPI";
         return;
       }
