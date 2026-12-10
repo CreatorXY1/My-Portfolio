@@ -18,7 +18,7 @@ Static site (no build step). Files: `index.html`, `assets/` (résumé PDF, proje
 2. Create a **public** counter in that workspace.
 3. Set `COUNTER_WORKSPACE` to the workspace **Slug** and `COUNTER_NAME` to the counter **API Slug** shown in CounterAPI. In the current setup, both are `page-views-for-counts`; the counter's display name is `page-views`. The footer increments on every page load, including reloads.
 
-The total is global, but it counts page views rather than unique people. The page calls CounterAPI directly with the browser's Fetch API, then reads the latest stats total to avoid displaying a buffered stale increment response. If the configured counter API slug is missing, the footer shows “Not configured”; other CounterAPI or network failures show “Unavailable.” Do not put an API key in this public page; a public counter can be changed by anyone who knows its workspace and slug, so treat the number as an approximate display rather than protected analytics.
+The total is global, but it counts page views rather than unique people. The page calls CounterAPI directly with the browser's Fetch API, then reads the current counter value to avoid displaying a buffered stale increment response. If that read fails after a successful increment, it logs a warning and displays the successful increment response instead. If the configured counter API slug is missing, the footer shows “Not configured”; other increment failures show “Unavailable.” Do not put an API key in this public page; a public counter can be changed by anyone who knows its workspace and slug, so treat the number as an approximate display rather than protected analytics.
 
 ## Editing content
 All text lives in the `view` object and `shots` array inside the `<script>` of `index.html`.

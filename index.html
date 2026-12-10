@@ -1268,9 +1268,10 @@
     async function requestCounter(endpoint) {
       const base = "https://api.counterapi.dev/v2/" +
         encodeURIComponent(COUNTER_WORKSPACE) + "/" +
-        encodeURIComponent(COUNTER_NAME) + "/" + endpoint;
-      const cacheBust = endpoint === "stats" ? "?t=" + Date.now() : "";
-      const response = await fetch(base + cacheBust, { cache: "no-store" });
+        encodeURIComponent(COUNTER_NAME);
+      const path = endpoint ? "/" + endpoint : "";
+      const cacheBust = endpoint === "up" ? "" : "?t=" + Date.now();
+      const response = await fetch(base + path + cacheBust, { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) {
         const error = new Error(result && result.message ? result.message : "CounterAPI request failed.");
@@ -1288,13 +1289,22 @@
       }
 
       try {
-        await requestCounter("up");
-        const result = await requestCounter("stats");
-        const value = result && result.data && result.data.up_count;
-        if (!Number.isSafeInteger(value) || value < 0) {
+        const increment = await requestCounter("up");
+        const incrementValue = increment && increment.data && increment.data.up_count;
+        if (!Number.isSafeInteger(incrementValue) || incrementValue < 0) {
           throw new Error("CounterAPI returned an invalid page-view count.");
         }
-        count.textContent = value.toLocaleString();
+        try {
+          const current = await requestCounter("");
+          const value = current && current.data && current.data.up_count;
+          if (!Number.isSafeInteger(value) || value < 0) {
+            throw new Error("CounterAPI returned an invalid current page-view count.");
+          }
+          count.textContent = value.toLocaleString();
+        } catch (error) {
+          console.warn("Could not refresh the current page-view total; using the successful increment response.", error);
+          count.textContent = incrementValue.toLocaleString();
+        }
       } catch (error) {
         console.error("Could not load the portfolio page-view count:", error);
         const status = error && (error.status || (error.response && error.response.status));
