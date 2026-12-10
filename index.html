@@ -246,6 +246,14 @@
       border-top: var(--bd) solid #000
     }
 
+    .visit-counter {
+      padding: 3px 7px;
+      border: 2px solid #000;
+      background: var(--bg);
+      font-weight: 700;
+      white-space: nowrap
+    }
+
     footer a {
       margin-left: 10px;
       text-decoration: none;
@@ -1138,7 +1146,8 @@
       <div class="logo">jeffrey<b>.dev</b></div>
       <nav class="topnav" id="topnav"></nav>
       <div class="hdr-r"><span class="badge">OPEN FOR 2027 OJT</span><a class="btn alt"
-          style="padding:6px 12px;font-size:13px" href="assets/Jeffrey_L_Autentico_2027_OJT_Resume_Update.pdf" download>Résumé</a></div>
+          style="padding:6px 12px;font-size:13px" href="assets/Jeffrey_L_Autentico_2027_OJT_Resume_Update.pdf"
+          download>Résumé</a></div>
     </header>
     <aside>
       <div class="me"><img class="av" src="assets/profile.jpg" alt="Portrait of Jeffrey L. Autentico">
@@ -1152,6 +1161,7 @@
     <main id="main"></main>
     <footer>
       <span>© 2026 Jeffrey L. Autentico</span>
+      <span class="visit-counter" aria-live="polite">Page views: <b id="visit-count">Loading...</b></span>
       <span><a href="mailto:jeffreyautentico7@gmail.com">jeffreyautentico7@gmail.com</a><a
           href="assets/Jeffrey_L_Autentico_2027_OJT_Resume_Update.pdf" download>Résumé</a></span>
     </footer>
@@ -1159,6 +1169,8 @@
   <script>
     // Formspree endpoint for direct contact-form submissions.
     const FORM_ENDPOINT = "https://formspree.io/f/mqpbanby";
+    const COUNTER_WORKSPACE = "";
+    const COUNTER_NAME = "page-views";
     const EMAIL = "jeffreyautentico7@gmail.com";
     const pages = [["home", "⌂", "Home"], ["about", "☺", "About"], ["projects", "▣", "Projects"], ["skills", "✦", "Skills"], ["exp", "☰", "Experience"], ["contact", "✉", "Contact"]];
     const S = "assets/screens/";
@@ -1252,6 +1264,30 @@
       else if (s) { sh = (sh + +s.dataset.s + shots.length) % shots.length; render() }
     });
     render();
+
+    async function loadVisitCount() {
+      const count = document.getElementById("visit-count");
+      if (COUNTER_WORKSPACE === "portfolio") {
+        count.textContent = "Set up CounterAPI";
+        return;
+      }
+
+      try {
+        const { Counter } = await import("https://cdn.jsdelivr.net/npm/counterapi@3/dist/counter.esm.min.js");
+        const counter = new Counter({ workspace: COUNTER_WORKSPACE, timeout: 5000 });
+        const result = await counter.up(COUNTER_NAME);
+        const value = result && result.data && result.data.up_count;
+        if (!Number.isSafeInteger(value) || value < 0) {
+          throw new Error("CounterAPI returned an invalid page-view count.");
+        }
+        count.textContent = value.toLocaleString();
+      } catch (error) {
+        console.error("Could not load the portfolio page-view count:", error);
+        count.textContent = "Unavailable";
+      }
+    }
+
+    loadVisitCount();
   </script>
 </body>
 
