@@ -1169,8 +1169,8 @@
   <script>
     // Formspree endpoint for direct contact-form submissions.
     const FORM_ENDPOINT = "https://formspree.io/f/mqpbanby";
-    const COUNTER_WORKSPACE = "portfolio";
-    const COUNTER_NAME = "page-views";
+    const COUNTER_WORKSPACE = "page-views-for-counts";
+    const COUNTER_NAME = "page-views-for-counts";
     const EMAIL = "jeffreyautentico7@gmail.com";
     const pages = [["home", "⌂", "Home"], ["about", "☺", "About"], ["projects", "▣", "Projects"], ["skills", "✦", "Skills"], ["exp", "☰", "Experience"], ["contact", "✉", "Contact"]];
     const S = "assets/screens/";
@@ -1283,7 +1283,8 @@
         count.textContent = value.toLocaleString();
       } catch (error) {
         console.error("Could not load the portfolio page-view count:", error);
-        count.textContent = error && error.status === 404 ? "Not configured" : "Unavailable";
+        const status = error && (error.status || (error.response && error.response.status));
+        count.textContent = Number(status) === 404 ? "Not configured" : "Unavailable";
       }
     }
 
