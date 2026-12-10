@@ -15,10 +15,10 @@ Static site (no build step). Files: `index.html`, `assets/` (résumé PDF, proje
 
 ## Visible page-view counter (CounterAPI)
 1. Create a free account at [CounterAPI](https://counterapi.dev/) and create a workspace.
-2. Create a **public** counter named `page-views` in that workspace.
+2. Create a **public** counter named `page-views` inside that workspace. A workspace and a counter are separate items; an existing workspace alone is not enough.
 3. Set `COUNTER_WORKSPACE` in `index.html` to the workspace **Slug** shown in CounterAPI (currently `page-views-for-counts`); this is separate from the counter name. The counter appears in the footer and increments on every page load, including reloads.
 
-The total is global, but it counts page views rather than unique people. It relies on CounterAPI and its JavaScript CDN, so the count displays as unavailable if the service or network request fails. Do not put an API key in this public page; a public counter can be changed by anyone who knows its workspace and name, so treat the number as an approximate display rather than protected analytics.
+The total is global, but it counts page views rather than unique people. If the `page-views` counter is missing, the footer shows “Not configured”; other CounterAPI or network failures show “Unavailable.” Do not put an API key in this public page; a public counter can be changed by anyone who knows its workspace and name, so treat the number as an approximate display rather than protected analytics.
 
 ## Editing content
 All text lives in the `view` object and `shots` array inside the `<script>` of `index.html`.

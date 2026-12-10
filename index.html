@@ -1283,7 +1283,7 @@
         count.textContent = value.toLocaleString();
       } catch (error) {
         console.error("Could not load the portfolio page-view count:", error);
-        count.textContent = "Unavailable";
+        count.textContent = error && error.status === 404 ? "Not configured" : "Unavailable";
       }
     }
 
