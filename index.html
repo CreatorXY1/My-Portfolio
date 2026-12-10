@@ -1265,6 +1265,22 @@
     });
     render();
 
+    function loadCounterLibrary() {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/counterapi@3/dist/counter.browser.min.js";
+        script.onload = () => {
+          if (typeof window.Counter !== "function") {
+            reject(new Error("CounterAPI browser bundle did not expose Counter."));
+            return;
+          }
+          resolve(window.Counter);
+        };
+        script.onerror = () => reject(new Error("Could not load the CounterAPI browser bundle."));
+        document.head.appendChild(script);
+      });
+    }
+
     async function loadVisitCount() {
       const count = document.getElementById("visit-count");
       if (COUNTER_WORKSPACE === "YOUR_COUNTERAPI_WORKSPACE") {
@@ -1273,7 +1289,7 @@
       }
 
       try {
-        const { Counter } = await import("https://cdn.jsdelivr.net/npm/counterapi@3/dist/counter.esm.min.js");
+        const Counter = await loadCounterLibrary();
         const counter = new Counter({ workspace: COUNTER_WORKSPACE, timeout: 5000 });
         const result = await counter.up(COUNTER_NAME);
         const value = result && result.data && result.data.up_count;
