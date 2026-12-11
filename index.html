@@ -114,6 +114,40 @@
       align-items: center
     }
 
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 4px;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: var(--bd) solid #000;
+      background: #fff;
+      box-shadow: 3px 3px 0 #000;
+      transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease
+    }
+
+    .menu-toggle span {
+      width: 18px;
+      height: 2px;
+      background: #000;
+      transition: transform .2s ease
+    }
+
+    .nav-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      border: 0;
+      background: rgb(0 0 0 / 42%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .22s ease, visibility .22s ease
+    }
+
     .badge {
       font-size: 12px;
       font-weight: 700;
@@ -750,7 +784,7 @@
     @media(max-width:820px) {
       #app {
         grid-template-columns: 1fr;
-        grid-template-rows: 58px auto 1fr 42px;
+        grid-template-rows: 58px auto auto auto;
         grid-template-areas: "top" "side" "main" "foot"
       }
 
@@ -1090,7 +1124,7 @@
       #app {
         min-height: 100vh;
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: 58px auto 1fr auto;
+        grid-template-rows: 58px auto auto auto;
         grid-template-areas: "top" "side" "main" "foot"
       }
 
@@ -1169,8 +1203,7 @@
     }
 
     @media(max-width:820px), (pointer:coarse) {
-      html,
-      body {
+      html {
         height: auto;
         min-height: 100%;
         overflow-x: hidden;
@@ -1178,12 +1211,16 @@
       }
 
       body {
-        min-height: 100vh
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow: visible
       }
 
       #app {
         height: auto;
-        min-height: 100vh
+        min-height: 100vh;
+        min-height: 100dvh
       }
 
       main {
@@ -1231,7 +1268,7 @@
     @media(max-width:820px) and (max-height:480px) and (orientation:landscape) {
       #app {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: 40px auto 1fr auto;
+        grid-template-rows: 40px auto auto auto;
         grid-template-areas: "top" "side" "main" "foot"
       }
 
@@ -1249,6 +1286,128 @@
         padding: 12px 16px
       }
     }
+
+    @media (orientation:portrait) and (max-width:820px), (orientation:portrait) and (pointer:coarse) {
+      #app {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 58px auto auto;
+        grid-template-areas: "top" "main" "foot"
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 7;
+        padding-right: max(10px, env(safe-area-inset-right, 0px))
+      }
+
+      .topnav,
+      .badge {
+        display: none
+      }
+
+      .menu-toggle {
+        display: flex;
+        flex: none;
+        margin-left: 8px
+      }
+
+      .menu-toggle:hover {
+        background: var(--accent);
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0 #000
+      }
+
+      .menu-open .menu-toggle span:first-child {
+        transform: translateY(6px) rotate(45deg)
+      }
+
+      .menu-open .menu-toggle span:nth-child(2) {
+        opacity: 0
+      }
+
+      .menu-open .menu-toggle span:last-child {
+        transform: translateY(-6px) rotate(-45deg)
+      }
+
+      aside#nav-panel {
+        grid-area: auto;
+        position: fixed;
+        top: 58px;
+        bottom: 0;
+        left: 0;
+        z-index: 6;
+        width: min(86vw, 320px);
+        height: auto;
+        padding: 14px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+        flex-direction: column;
+        align-items: stretch;
+        border-right: var(--bd) solid #000;
+        border-bottom: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        transform: translateX(-102%);
+        visibility: hidden;
+        transition: transform .24s ease, visibility 0s linear .24s
+      }
+
+      .menu-open aside#nav-panel {
+        transform: translateX(0);
+        visibility: visible;
+        transition: transform .24s ease
+      }
+
+      .menu-open .nav-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto
+      }
+
+      html.menu-open,
+      body.menu-open {
+        overflow: hidden
+      }
+
+      .me,
+      .social {
+        display: flex
+      }
+
+      .menu {
+        width: 100%;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 6px
+      }
+
+      .menu button {
+        width: 100%;
+        padding: 10px 12px;
+        white-space: normal;
+        transition: background-color .18s ease, transform .18s ease, border-color .18s ease
+      }
+
+      .menu button:hover {
+        background: var(--accent);
+        border-color: #000;
+        transform: translateX(3px)
+      }
+
+      footer {
+        padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px))
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      .menu-toggle,
+      .menu-toggle span,
+      aside#nav-panel,
+      .nav-backdrop,
+      .menu button {
+        transition-duration: .01ms
+      }
+    }
   </style>
 </head>
 
@@ -1260,8 +1419,11 @@
       <div class="hdr-r"><span class="badge">OPEN FOR 2027 OJT</span><a class="btn alt"
           style="padding:6px 12px;font-size:13px" href="assets/Jeffrey_L_Autentico_2027_OJT_Resume_Update.pdf"
           download>Résumé</a></div>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="nav-panel" aria-expanded="false"
+        aria-label="Open navigation menu"><span></span><span></span><span></span></button>
     </header>
-    <aside>
+    <button class="nav-backdrop" type="button" aria-label="Close navigation menu" aria-hidden="true"></button>
+    <aside id="nav-panel" aria-hidden="true">
       <div class="me"><img class="av" src="assets/profile.jpg" alt="Portrait of Jeffrey L. Autentico">
         <div><b>Jeffrey L. Autentico</b><small>Junior Backend Developer</small></div>
       </div>
@@ -1354,7 +1516,50 @@
         btn.textContent = "Send message";
       }
     }
+    const menuButton = $("#menu-toggle");
+    const navPanel = $("#nav-panel");
+    const navBackdrop = $(".nav-backdrop");
+    const drawerMedia = window.matchMedia("(orientation: portrait) and (max-width: 820px), (orientation: portrait) and (pointer: coarse)");
+    let drawerOpen = false;
+
+    function setDrawerOpen(open, restoreFocus = false) {
+      drawerOpen = Boolean(open && drawerMedia.matches);
+      document.documentElement.classList.toggle("menu-open", drawerOpen);
+      document.body.classList.toggle("menu-open", drawerOpen);
+      menuButton.setAttribute("aria-expanded", String(drawerOpen));
+      menuButton.setAttribute("aria-label", drawerOpen ? "Close navigation menu" : "Open navigation menu");
+      navPanel.setAttribute("aria-hidden", String(drawerMedia.matches && !drawerOpen));
+      navBackdrop.setAttribute("aria-hidden", String(!drawerOpen));
+
+      if (drawerOpen) {
+        const firstLink = navPanel.querySelector(".menu button");
+        if (firstLink) firstLink.focus();
+      } else if (restoreFocus) {
+        menuButton.focus();
+      }
+    }
+
+    setDrawerOpen(false);
+    const syncDrawerMode = () => setDrawerOpen(drawerOpen && drawerMedia.matches);
+    window.addEventListener("resize", syncDrawerMode);
+    window.addEventListener("orientationchange", syncDrawerMode);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && drawerOpen) setDrawerOpen(false, true);
+    });
+
     document.addEventListener("click", async e => {
+      const toggle = e.target.closest("#menu-toggle");
+      if (toggle) {
+        setDrawerOpen(!drawerOpen, drawerOpen);
+        return;
+      }
+
+      if (drawerOpen && !navPanel.contains(e.target)) {
+        const clickedBackdrop = e.target.closest(".nav-backdrop");
+        setDrawerOpen(false);
+        if (clickedBackdrop) return;
+      }
+
       const copy = e.target.closest("[data-copy-message]");
       if (copy) {
         const f = $("#f"), m = $("#msg"), text = f.dataset.mailText || "";
@@ -1370,7 +1575,7 @@
       }
 
       const g = e.target.closest("[data-go]"), p = e.target.closest("[data-p]"), s = e.target.closest("[data-s]"), x = e.target.closest("[data-x]");
-      if (g) { e.preventDefault(); cur = g.dataset.go; try { history.replaceState(null, "", "#" + cur) } catch (_) { try { location.hash = cur } catch (__) { } } render() }
+      if (g) { e.preventDefault(); setDrawerOpen(false); cur = g.dataset.go; try { history.replaceState(null, "", "#" + cur) } catch (_) { try { location.hash = cur } catch (__) { } } render() }
       else if (p) { proj = +p.dataset.p; render() }
       else if (x) { xp = +x.dataset.x; render() }
       else if (s) { sh = (sh + +s.dataset.s + shots.length) % shots.length; render() }
