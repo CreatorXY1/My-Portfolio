@@ -98,10 +98,54 @@ function archDiagramSvg() {
   `;
 }
 
+function aiArchDiagramSvg() {
+  return `
+    <svg class="arch-svg" viewBox="0 0 640 215" role="img" aria-label="Interactive AI Development Team architecture diagram">
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 1L10 5L0 9z" fill="#000"/>
+        </marker>
+      </defs>
+      <rect x="16" y="74" width="136" height="64" fill="#fff" stroke="#000" stroke-width="2.5"/>
+      <text x="84" y="100" text-anchor="middle" font-family="Courier New, monospace" font-size="11.5" font-weight="bold">Terminal CLI</text>
+      <text x="84" y="117" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5">Python Interactive</text>
+      <text x="84" y="130" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5">(Phase 2 Active)</text>
+
+      <rect x="196" y="22" width="204" height="72" fill="#ff3d6e" stroke="#000" stroke-width="2.5"/>
+      <text x="298" y="45" text-anchor="middle" font-family="Courier New, monospace" font-size="11.5" font-weight="bold">Team Mode</text>
+      <text x="298" y="62" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5">Project Manager Coordinator</text>
+      <text x="298" y="77" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5">Delegates to 9 Specialists</text>
+
+      <rect x="196" y="118" width="204" height="72" fill="#fff" stroke="#000" stroke-width="2.5"/>
+      <text x="298" y="142" text-anchor="middle" font-family="Courier New, monospace" font-size="11.5" font-weight="bold">Individual Agent Mode</text>
+      <text x="298" y="159" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5">Direct 1-on-1 Session</text>
+      <text x="298" y="174" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5">Isolated Contexts</text>
+
+      <rect x="444" y="22" width="180" height="72" fill="#ffe24a" stroke="#000" stroke-width="2.5"/>
+      <text x="534" y="47" text-anchor="middle" font-family="Courier New, monospace" font-size="11.5" font-weight="bold">NVIDIA Model API</text>
+      <text x="534" y="64" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5">Backend-Only Keys</text>
+      <text x="534" y="79" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5">Agents SDK Client</text>
+
+      <rect x="444" y="118" width="180" height="72" fill="#ffe24a" stroke="#000" stroke-width="2.5"/>
+      <text x="534" y="142" text-anchor="middle" font-family="Courier New, monospace" font-size="11.5" font-weight="bold">Security &amp; State</text>
+      <text x="534" y="159" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5">Workspace Guard + Approvals</text>
+      <text x="534" y="174" text-anchor="middle" font-family="Courier New, monospace" font-size="9.5">Audit Logs + Sessions</text>
+
+      <line x1="152" y1="95" x2="192" y2="62" stroke="#000" stroke-width="2" marker-end="url(#arr2)"/>
+      <line x1="152" y1="117" x2="192" y2="150" stroke="#000" stroke-width="2" marker-end="url(#arr2)"/>
+      <line x1="400" y1="58" x2="440" y2="58" stroke="#000" stroke-width="2" marker-end="url(#arr2)"/>
+      <line x1="400" y1="154" x2="440" y2="154" stroke="#000" stroke-width="2" marker-end="url(#arr2)"/>
+      <line x1="400" y1="138" x2="440" y2="75" stroke="#000" stroke-width="2" marker-end="url(#arr2)"/>
+    </svg>
+  `;
+}
+
 const bio = "I’m a fourth-year BSIT student at St. John Paul II College of Davao and Project Lead of TrustNest, a multi-role commerce platform built with React, TypeScript, Node.js, PostgreSQL and Redis, with real-time features through Socket.IO. I want to grow as a back-end developer, and I’m looking for a tech company for my 486-hour OJT in 2027.";
 
 let xp = 0;
+let activeProject = 0;
 let proj = 0;
+let aiTab = 0;
 let sh = 0;
 
 function pageFromHash() {
@@ -177,16 +221,106 @@ const view = {
       </div>
       <div class="card">
         <h3>Currently building</h3>
-        <p>TrustNest: buyer, seller and admin experiences with role-based access, order and inventory workflows, and escrow-related payment flows.</p>
+        <p><b>TrustNest:</b> Multi-role commerce platform with RBAC, order/inventory workflows, and escrow payment flows.</p>
+        <p style="margin-top:6px"><b>AI Development Team (In Dev):</b> Local-first 10-agent Python developer team with workspace security and approvals.</p>
       </div>
     </div>`,
 
   projects: () => {
+    const switcher = `
+      <div class="proj-switch" role="tablist" aria-label="Select project">
+        <button type="button" role="tab" aria-selected="${activeProject === 0}" class="${activeProject === 0 ? "on" : ""}" data-proj="0">
+          TrustNest (HET Portal) <span class="status-pill">Live</span>
+        </button>
+        <button type="button" role="tab" aria-selected="${activeProject === 1}" class="${activeProject === 1 ? "on" : ""}" data-proj="1">
+          Interactive AI Dev Team <span class="status-pill dev">In Development</span>
+        </button>
+      </div>`;
+
+    if (activeProject === 1) {
+      const aiTabs = `
+        <div class="tabs" role="tablist" aria-label="AI Development Team views">
+          <button type="button" role="tab" aria-selected="${aiTab === 0}" class="${aiTab === 0 ? "on" : ""}" data-aitab="0">Overview &amp; Roadmap</button>
+          <button type="button" role="tab" aria-selected="${aiTab === 1}" class="${aiTab === 1 ? "on" : ""}" data-aitab="1">Architecture &amp; 10-Agent Team</button>
+        </div>`;
+
+      if (aiTab === 0) {
+        return `
+          <h2>Selected <em>projects</em></h2>
+          ${switcher}
+          ${aiTabs}
+          <div class="two">
+            <div class="card">
+              <span class="tag">In Development · Phase 2</span>
+              <h3>Interactive AI Development Team</h3>
+              <p>A reusable, local-first multi-agent engineering system powered by Python and the NVIDIA API, designed with strict workspace security and explicit approval controls.</p>
+              <ul style="margin-top:8px">
+                <li><b>Team Mode:</b> Communicate with a Project Manager agent that delegates tasks to 9 specialist agents via <code>Agent.as_tool()</code>.</li>
+                <li><b>Individual Agent Mode:</b> Chat directly with any of the 10 agents in isolated conversation contexts.</li>
+                <li><b>Security Foundation:</b> Workspace path validation, protected-file checks, write/command approval gates, and metadata-only audit logs.</li>
+              </ul>
+              <div style="margin-top:10px">
+                <span class="tag">Python</span>
+                <span class="tag">NVIDIA API</span>
+                <span class="tag">Agents SDK</span>
+                <span class="tag">Multi-Agent</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Current Progress &amp; Roadmap</h3>
+              <ul>
+                <li><b>Phase 0–1 (Engine):</b> Baseline preserved; core orchestration &amp; NVIDIA client refactoring underway.</li>
+                <li><b>Phase 2 (Current — Terminal CLI):</b> Interactive terminal flow smoke-tested; 33 offline security, reliability &amp; interactive tests passing.</li>
+                <li><b>Phase 3 (Planned — Desktop):</b> Windows Electron + React + TypeScript UI over a local Python HTTP/SSE API.</li>
+                <li><b>Phase 4+ (Planned — Data):</b> PostgreSQL + Docker Compose persistence, SQLAlchemy/Alembic migrations, and backup/restore.</li>
+              </ul>
+              <div style="margin-top:10px">
+                <span class="tag">Electron (Planned)</span>
+                <span class="tag">PostgreSQL (Planned)</span>
+                <span class="tag">Docker (Planned)</span>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      const agents = [
+        ["1. Project Manager", "Plans & delegates tasks"],
+        ["2. System Architect", "Boundaries & design"],
+        ["3. Backend Developer", "APIs & business logic"],
+        ["4. Frontend Developer", "UI & client behavior"],
+        ["5. Database Engineer", "Schemas & migrations"],
+        ["6. QA Engineer", "Test strategy & validation"],
+        ["7. Security Engineer", "Threats & access controls"],
+        ["8. Code Reviewer", "Quality & correctness"],
+        ["9. DevOps Engineer", "Runtime & automation"],
+        ["10. Technical Writer", "Docs & user guides"]
+      ];
+
+      return `
+        <h2>Selected <em>projects</em></h2>
+        ${switcher}
+        ${aiTabs}
+        <div class="two">
+          <div class="card">
+            <h3>Phase 2 Terminal Architecture</h3>
+            <p>Decoupled Python AI engine keeping NVIDIA credentials backend-only, with explicit approval gates before file writes or project commands.</p>
+            ${aiArchDiagramSvg()}
+          </div>
+          <div class="card">
+            <h3>10-Agent Specialist Roster</h3>
+            <p>Available in both manager-led Team Mode and direct Individual Agent Mode:</p>
+            <div class="agent-grid">
+              ${agents.map(a => `<div class="agent-chip"><b>${a[0]}</b>${a[1]}</div>`).join("")}
+            </div>
+          </div>
+        </div>`;
+    }
+
     const tabs = `
-      <div class="tabs" role="tablist" aria-label="Project views">
-        <button role="tab" aria-selected="${proj === 0}" class="${proj === 0 ? "on" : ""}" data-p="0">Screenshots</button>
-        <button role="tab" aria-selected="${proj === 1}" class="${proj === 1 ? "on" : ""}" data-p="1">Backend &amp; Architecture</button>
-        <button role="tab" aria-selected="${proj === 2}" class="${proj === 2 ? "on" : ""}" data-p="2">Desktop &amp; Details</button>
+      <div class="tabs" role="tablist" aria-label="TrustNest views">
+        <button type="button" role="tab" aria-selected="${proj === 0}" class="${proj === 0 ? "on" : ""}" data-p="0">Screenshots</button>
+        <button type="button" role="tab" aria-selected="${proj === 1}" class="${proj === 1 ? "on" : ""}" data-p="1">Backend &amp; Architecture</button>
+        <button type="button" role="tab" aria-selected="${proj === 2}" class="${proj === 2 ? "on" : ""}" data-p="2">Desktop &amp; Details</button>
       </div>`;
 
     if (proj === 0) {
@@ -196,6 +330,7 @@ const view = {
       ).join("");
       return `
         <h2>Selected <em>projects</em></h2>
+        ${switcher}
         ${tabs}
         <div class="gal">
           <div>
@@ -231,6 +366,7 @@ const view = {
     if (proj === 1) {
       return `
         <h2>Selected <em>projects</em></h2>
+        ${switcher}
         ${tabs}
         <div class="two">
           <div class="card">
@@ -258,6 +394,7 @@ const view = {
 
     return `
       <h2>Selected <em>projects</em></h2>
+      ${switcher}
       ${tabs}
       <div class="two">
         <div class="card">
@@ -547,7 +684,7 @@ document.addEventListener("keydown", e => {
   const tag = document.activeElement && document.activeElement.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA") return;
 
-  if (cur === "projects" && proj === 0 && lightbox.hidden) {
+  if (cur === "projects" && activeProject === 0 && proj === 0 && lightbox.hidden) {
     if (e.key === "ArrowLeft") {
       sh = (sh - 1 + shots.length) % shots.length;
       render();
@@ -618,6 +755,8 @@ document.addEventListener("click", async e => {
   }
 
   const g = e.target.closest("[data-go]");
+  const projBtn = e.target.closest("[data-proj]");
+  const aiTabBtn = e.target.closest("[data-aitab]");
   const p = e.target.closest("[data-p]");
   const s = e.target.closest("[data-s]");
   const shotDot = e.target.closest("[data-shot]");
@@ -627,6 +766,12 @@ document.addEventListener("click", async e => {
     e.preventDefault();
     setDrawerOpen(false);
     navigate(g.dataset.go, true);
+  } else if (projBtn) {
+    activeProject = +projBtn.dataset.proj;
+    render();
+  } else if (aiTabBtn) {
+    aiTab = +aiTabBtn.dataset.aitab;
+    render();
   } else if (p) {
     proj = +p.dataset.p;
     render();
